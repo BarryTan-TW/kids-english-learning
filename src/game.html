@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音音的發音大冒險</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ff6fa5'/><path d='M40 25v36a12 12 0 1 0 8 11V38l24-6v22a12 12 0 1 0 8 11V18z' fill='white'/></svg>">
+<style>
+:root{--ink:#3a2352;--pink:#ff5c9a;--deep:#d92f74;--sky:#5cc8ff;--gold:#ffc93c;--ok:#17a673;--bad:#e0475b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","jf-openhuninn","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;color:var(--ink);background:linear-gradient(#7fb8ff 0,#c9b8ff 40%,#ffc4dc 72%,#ffe7c7 100%) fixed;font-size:18px;overflow-x:hidden}
+#scene,#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#scene svg{position:absolute;bottom:0;width:100%;height:100%}
+.petal{position:absolute;top:-30px;width:14px;height:12px;background:#ffb3d1;border-radius:90% 0 90% 20%;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(-22vw,110vh) rotate(720deg)}}
+#app{position:relative;max-width:960px;margin:auto;padding:18px 16px 40px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 18px;font-weight:800;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid #1b6dff;outline-offset:3px}
+button:disabled{cursor:default}
+.primary{background:linear-gradient(#ff8fbb,var(--pink));color:#fff;text-shadow:0 2px 0 var(--deep)}
+.gold{background:linear-gradient(#ffe58a,var(--gold))}
+.small{padding:6px 12px;font-size:15px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.panel{background:#fffdfb;border:4px solid var(--ink);border-radius:24px;padding:20px;box-shadow:0 8px 0 #3a235255}
+h1{font-size:clamp(32px,7vw,60px);margin:0;line-height:1.15;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;transform:rotate(-2deg);letter-spacing:.03em}
+h1 b{color:#ffe14d}
+h2{margin:0 0 12px;font-size:24px}
+.sub{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:4px 18px;margin-top:12px;font-weight:700}
+.hero-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.hero-row .hero{width:230px;flex:none}
+.hero svg{display:block;width:100%;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;text-align:left;padding:6px;border-bottom:3px solid var(--ink)}
+td{padding:9px 6px;border-bottom:2px dashed #e5d3ea;vertical-align:middle}
+.rank{font-size:24px;font-weight:900;width:54px;text-align:center}
+.name{font-weight:900;font-size:20px;overflow-wrap:anywhere}
+.score{font-weight:900;color:var(--deep);font-size:21px}
+.acts{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+.muted{color:#6f5a80;font-size:14px}
+.new{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+input{font:inherit;font-weight:700;flex:1;min-width:180px;border:3px solid var(--ink);border-radius:16px;padding:11px 16px;color:var(--ink);background:#fff}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.bar .grow{flex:1}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:99px;padding:4px 14px;font-weight:900}
+.world{margin-bottom:16px;display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:center;border-left-width:14px}
+.world h2{margin:0}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stage{padding:12px 6px;min-height:88px;line-height:1.35}
+.stage:disabled{background:#e4dce9;color:#786a85;box-shadow:none}
+.stage.now{background:linear-gradient(#fff3b8,#ffd95c);animation:pulse 1.5s infinite}
+@keyframes pulse{50%{box-shadow:0 5px 0 var(--ink),0 0 0 7px #ffd95c88}}
+.stars{color:#e39a00;letter-spacing:2px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin:16px 0 22px}
+.card{padding:10px 6px;line-height:1.35}
+.card .e{font-size:32px;min-height:44px;display:block}
+.w{font-size:24px;font-weight:900}
+.kk{font-family:"Segoe UI","Lucida Sans Unicode","DejaVu Sans","Noto Sans",Arial,sans-serif;color:#7042b8;font-weight:400}
+.tip{background:#fff3cf;border:3px solid #e0a100;border-radius:16px;padding:12px 16px;line-height:1.6}
+.center{text-align:center}
+.battle{display:grid;grid-template-columns:150px 1fr 130px;align-items:end;gap:10px;margin-bottom:-6px}
+.battle .hero{width:150px}
+.bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:12px 16px;font-weight:800;align-self:center;text-align:center;line-height:1.5}
+.bubble:before{content:"";position:absolute;left:-15px;top:50%;width:20px;height:20px;background:#fff;border:solid var(--ink);border-width:0 0 4px 4px;transform:translateY(-50%) rotate(45deg)}
+.hp{height:16px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#ff5c9a,#a050ff);transition:width .5s}
+.mon svg{width:100%;display:block}
+.mon.hit svg{animation:hit .5s}
+@keyframes hit{20%{transform:translateX(16px) rotate(9deg);filter:brightness(1.8)}50%{transform:translateX(-9px)}}
+.prog{display:flex;gap:5px;flex:1;min-width:150px}
+.prog i{flex:1;height:12px;border:2px solid var(--ink);border-radius:9px;background:#fff}
+.prog .o{background:#3fd39b}.prog .x{background:#ff8291}.prog .c{background:var(--gold)}
+.ask{font-size:21px;font-weight:900;margin:0 0 14px}
+.listen{font-size:22px;padding:14px 26px;border-radius:99px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.opt{font-size:28px;padding:16px 8px;overflow-wrap:anywhere}
+.opt small{display:block;font-size:16px}
+.opt.right{background:#b9f4da;border-color:var(--ok)}
+.opt.wrong{background:#ffd0d6;border-color:var(--bad)}
+.blank{font-size:44px;font-weight:900;letter-spacing:3px;margin-top:16px}
+.blank u{text-decoration:none;color:var(--deep);border-bottom:5px solid var(--pink);padding:0 10px}
+.fb{margin-top:18px;padding:14px;border-radius:18px;background:#f3ecff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;text-align:left}
+.fb .grow{flex:1;min-width:180px;line-height:1.5}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.rec{animation:pulse2 1s infinite;background:#ff4d5e;color:#fff}
+@keyframes pulse2{50%{box-shadow:0 5px 0 var(--ink),0 0 0 9px #ff4d5e55}}
+.cut{position:fixed;left:-5%;width:110%;top:34%;padding:20px;background:repeating-linear-gradient(100deg,#ff5c9a 0 40px,#ff7fb1 40px 60px);border:solid var(--ink);border-width:6px 0;color:#fff;font-size:clamp(34px,8vw,68px);font-weight:900;text-align:center;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none;animation:cut 1s forwards;z-index:9}
+@keyframes cut{0%{transform:translateX(100%) rotate(-5deg)}20%,75%{transform:rotate(-5deg)}100%{transform:translateX(-105%) rotate(-5deg)}}
+dialog{border:4px solid var(--ink);border-radius:24px;padding:24px;color:var(--ink);max-width:min(420px,92vw);font-size:19px;line-height:1.6;overflow-wrap:anywhere}
+dialog::backdrop{background:#3a2352aa}
+.warn{background:#ffe0e0;border:3px solid var(--bad);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+.big{font-size:48px;letter-spacing:8px}
+#split{width:min(640px,94vw);max-width:none;text-align:center;padding:18px}
+.syls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.syl{display:flex;gap:6px;padding:8px;border-radius:18px}
+.syls.multi .syl{background:#efe6ff;border:3px dashed #a88bdc}
+.tile{min-width:62px;padding:8px 10px;line-height:1.3;font-size:32px}
+.tile .kk{display:block;font-size:18px}
+.tile.v{background:#ffe0ec}.tile.c{background:#dff2ff}.tile.mute{background:#eee;color:#8a8092;border-style:dashed;box-shadow:none}
+.tile.mute .kk{font-size:13px;color:inherit;line-height:1.8}
+.on{background:var(--gold)!important;transform:translateY(-6px) scale(1.06)}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px}
+.legend i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:4px;vertical-align:-2px;margin-right:4px}
+@media(max-width:640px){
+ .tile{min-width:44px;padding:6px 7px;font-size:25px}.tile .kk{font-size:15px}.syl{gap:4px;padding:6px}
+ .hero-row .hero{width:130px}.world{grid-template-columns:1fr}
+ .battle{grid-template-columns:92px 1fr 76px;gap:14px}.battle .hero{width:92px}.bubble{font-size:15px;padding:8px}
+ .prog{min-width:80px;gap:3px}.bar{gap:7px}.chip{padding:4px 9px}.panel{padding:14px}.opt{font-size:22px}
+ thead{display:none}tr{display:grid;grid-template-columns:48px 1fr auto;border-bottom:2px dashed #e5d3ea;padding:8px 0}td{border:0;padding:3px 5px}td.pg{grid-column:2/4}td.a{grid-column:1/4}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}#petals{display:none}}
+</style>
+</head>
+<body>
+<div id="scene"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g fill="#fff" opacity=".75"><path d="M60 190q10-50 60-45 20-50 80-30 50-20 65 35 50 0 45 40z"/><path d="M860 130q10-42 55-38 20-45 75-25 45-15 60 30 40 0 38 33z"/><path d="M480 270q8-26 38-24 16-30 52-14 30-8 38 38z"/></g>
+<path d="M230 700 560 330q40-22 80 0l330 370z" fill="#8d8fd8"/><path d="M482 418l78-88q40-22 80 0l80 88-42-14-32 32-44-30-40 32-36-32z" fill="#fff"/>
+<path d="M0 640q200-90 420-20t420-10 360 10v180H0z" fill="#b98fd0"/><path d="M0 710q300-70 620-10t580-20v120H0z" fill="#ef9fc0"/>
+<g fill="#d8344f"><path d="M985 520h190v18H985zM970 484q110 16 220 0v20q-110 14-220 0zM1002 538h18v182h-18zM1140 538h18v182h-18zM1000 570h160v13h-160z"/></g>
+</svg></div>
+<div id="petals"></div>
+<main id="app"></main>
+<dialog id="dlg"><p id="dlgText"></p><div class="row"><button id="dlgNo">取消</button><button id="dlgYes" class="primary">確定</button></div></dialog>
+<dialog id="split" aria-label="切字發音教學"></dialog>
+<script>
+"use strict";
+const WORDS=/*WORDS*/{};
+const AUDIO=/*AUDIO*/{};
+/* c: syllables of [letters, KK sound] ("-" = silent); s: KK per syllable */
+const SPLITS=/*SPLITS*/{};
+const PHONES=/*PHONES*/{};
+
+/* m: which letters are hidden in spelling questions, marked with [ ]; near: other plausible letters */
+const WORLDS=[
+{name:"字母森林",icon:"🌳",color:"#4fc38a",desc:"聽出開頭的聲音",stages:[
+ {t:"b p d t g k",tip:"p、t、k 要用力吐氣，手放嘴巴前會感覺到風；b、d、g 沒有那麼多氣，喉嚨會震動。",m:"[b]ag [p]ig [d]og [t]en [g]oat [c]at [k]ey [b]us"},
+ {t:"m n f h j l s r",tip:"n 的舌尖要頂住上排牙齒後面；f 要用上排牙齒輕輕碰下嘴唇再吹氣。",m:"[m]oon [n]ose [f]ish [h]at [j]eans [l]ion [s]un [r]abbit"},
+ {t:"母音開頭和 v w y z",tip:"a 嘴巴張大像要咬蘋果；e 嘴巴張小一點；o 嘴巴張開成大圓；u 嘴巴放鬆就好。",m:"[a]pple [e]gg [i]nsect [o]ctopus [u]mbrella [v]an [w]olf [y]ellow [z]ebra [qu]een"}]},
+{name:"短音海岸",icon:"🏖️",color:"#36b5e8",desc:"短母音 a e i o u",stages:[
+ {t:"短 a 和短 e",tip:"bad 的 a [æ]：嘴巴往兩邊、往下張大。bed 的 e [ɛ]：嘴巴只張一半，聲音比較短。",pairs:1,near:"i o",m:"b[a]d b[e]d m[a]n m[e]n p[a]n p[e]n s[a]t s[e]t"},
+ {t:"短 i 和短 e",tip:"pin 的 i [ɪ]：嘴巴放鬆、聲音短短的。pen 的 e [ɛ]：下巴再往下一點。",pairs:1,near:"a u",m:"p[i]n p[e]n b[i]g b[e]g s[i]t s[e]t b[i]ll b[e]ll"},
+ {t:"短 o 和短 u",tip:"hot 的 o [ɑ]：嘴巴張大，像看醫生說「啊」。hut 的 u [ʌ]：嘴巴微開，聲音短而有力。",pairs:1,near:"e i",m:"h[o]t h[u]t c[o]p c[u]p d[o]ck d[u]ck n[o]t n[u]t"}]},
+{name:"長音天空島",icon:"☁️",color:"#8d7bff",desc:"長母音和神奇的 e",stages:[
+ {t:"a_e 和 i_e",tip:"字尾的 e 不發音，但會讓前面的母音唸出自己的名字：cap → cape，kit → kite。",pairs:1,near:"o",m:"c[a]p c[a_e]p t[a]p t[a_e]p k[i]t k[i_e]t p[i]n p[i_e]n"},
+ {t:"短 i 和 ee、ea",tip:"sheep 的 ee [i]：嘴角往兩邊拉像微笑，聲音拉長。ship 的 i [ɪ]：嘴巴放鬆，聲音短。",pairs:1,near:"a o",m:"sh[i]p sh[ee]p s[i]t s[ea]t h[i]t h[ea]t f[i]ll f[ee]l"},
+ {t:"o_e、u_e 和 ai",tip:"hope 的 o 唸 [o]，嘴巴從圓慢慢變小；cute 的 u 唸 [ju]；rain 的 ai 唸 [e]。",pairs:1,near:"",m:"h[o]p h[o_e]p c[u]t c[u_e]t r[a]n r[ai]n n[o]t n[o_e]t"}]},
+{name:"子音祭典",icon:"🏮",color:"#ff8b3d",desc:"子音組合和字尾音",stages:[
+ {t:"sh 和 ch",tip:"sh 像請人安靜「噓～」，聲音可以拉長；ch 像小火車「ㄑㄩ」，舌尖先頂住再放開。",pairs:1,near:"th s",m:"[sh]op [ch]op [sh]ip [ch]ip [sh]oes [ch]oose wa[sh] wa[tch]"},
+ {t:"gl/gr、fl/fr、cl/cr、pl/pr",tip:"有 l 時舌尖要頂住上排牙齒後面；有 r 時舌頭往後捲，不碰到上面。兩個子音要連著唸。",pairs:1,near:"",m:"[gl]ass [gr]ass [fl]y [fr]y [cl]oud [cr]owd [pl]ay [pr]ay"},
+ {t:"字尾的聲音",tip:"英文字尾要輕輕唸出來，但不要多加一個「ㄜ」。字尾是 g、b、d、z 的聲音時，前面的母音會長一點。",pairs:1,near:"m",m:"ba[g] ba[ck] ca[p] ca[b] sea[t] see[d] i[ce] eye[s]"}]},
+{name:"魔王音之城",icon:"🏯",color:"#e0475b",desc:"最容易搞混的聲音",stages:[
+ {t:"th 和 s",tip:"th：舌尖輕輕放在上下牙齒中間再吹氣，不要怕把舌頭露出來！s：舌頭要收在牙齒後面。",pairs:1,near:"f t",m:"[th]ink [s]ink mou[th] mou[se] [th]umb [s]ome [th]ick [s]ick"},
+ {t:"v 和 w、b、f",tip:"v：上排牙齒碰下嘴唇，喉嚨震動。w：嘴巴嘟成小圓再打開。b：兩片嘴唇閉緊再放開。",pairs:1,near:"",m:"[v]et [w]et [v]est [w]est [v]ery [b]erry [v]an [f]an"},
+ {t:"l 和 r",tip:"l：舌尖頂住上排牙齒後面。r：舌頭往後捲，不碰到任何地方，嘴巴稍微嘟起來。",pairs:1,near:"n",m:"[l]ight [r]ight [l]ock [r]ock [l]ong [wr]ong [l]ow [r]ow"}]}
+];
+/* spellings that make the same sound in these words must never appear together as options */
+const SAME_SOUND=[["c","k","ck","qu"],["ee","ea"],["s","se","ce"],["ch","tch"],["r","wr"]];
+const STAGES=WORLDS.flatMap((w,wi)=>w.stages.map((s,si)=>{
+  const items=s.m.split(" ").map(x=>{
+    const g=x.match(/\[(.+)\]/)[1],magic=g.includes("_");
+    const word=magic?x.replace(/\[.+\]/,g[0])+"e":x.replace(/[\[\]]/g,"");
+    return{word,g,show:x.replace(/\[.+\]/,"\u0000")};
+  });
+  return{...s,world:w,id:`${wi+1}-${si+1}`,items,words:items.map(i=>i.word),near:(s.near||"").split(" ").filter(Boolean)};
+}));
+const PLAN=["listen","listen","spell","pair","speak","listen","listen","spell","pair","speak"];
+const KEY="yinyin-phonics-v1";
+
+/* ---------- storage ---------- */
+let storageOK=true;
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+"-t","1");localStorage.removeItem(KEY+"-t")}catch(e){storageOK=false}
+  if(!raw)return{players:[]};
+  try{const d=JSON.parse(raw);if(Array.isArray(d.players))return d;throw 0}
+  catch(e){try{localStorage.setItem(KEY+"-backup",raw)}catch(_){}return{players:[]}}
+}
+let db=load(),me=null;
+function save(){if(me)me.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){storageOK=false}}
+const fresh=name=>({name,done:{},session:null,last:Date.now()});
+const total=p=>Object.values(p.done).reduce((a,d)=>a+d.best,0);
+const starSum=p=>Object.values(p.done).reduce((a,d)=>a+d.stars,0);
+const cleared=p=>STAGES.filter(s=>p.done[s.id]?.stars>0).length;
+const unlocked=i=>i===0||me.done[STAGES[i-1].id]?.stars>0||!!me.done[STAGES[i].id];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+const zh=w=>WORDS[w][1],kk=w=>`<span class="kk">[${WORDS[w][0]}]</span>`;
+function confirmBox(text,yes="確定"){
+  const d=$("#dlg");$("#dlgText").textContent=text;$("#dlgYes").textContent=yes;
+  return new Promise(res=>{
+    let ans=false;
+    $("#dlgYes").onclick=()=>{ans=true;d.close()};$("#dlgNo").onclick=()=>d.close();
+    d.onclose=()=>res(ans);d.showModal();$("#dlgNo").focus();
+  });
+}
+
+/* ---------- sound ---------- */
+let playToken=0,current=null;
+function stopSound(){playToken++;if(current){current.pause();current=null}}
+function playOne(src,rate){
+  return new Promise(res=>{
+    const a=current=new Audio(src);a.playbackRate=rate;a.preservesPitch=true;
+    a.onended=a.onerror=a.onpause=res;a.play().catch(res);
+  });
+}
+const clip=x=>{const b=x[0]==="/"?PHONES[x.slice(1)]:AUDIO[x];return b?"data:audio/mpeg;base64,"+b:x};
+/* "/x" plays the single sound or syllable x; resolves true when it was not interrupted */
+async function play(list,rate=1,gap=350){
+  stopSound();const t=playToken;
+  for(const x of [].concat(list)){
+    await playOne(clip(x),rate);
+    if(t!==playToken)return false;
+    await new Promise(r=>setTimeout(r,gap));
+    if(t!==playToken)return false;
+  }
+  return true;
+}
+let ac;
+function sfx(notes){
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;
+      o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});
+  }catch(e){}
+}
+let mic=null,recorder=null;
+function releaseMic(){if(recorder?.state==="recording")recorder.stop();recorder=null;mic?.getTracks().forEach(t=>t.stop());mic=null}
+
+/* ---------- characters ---------- */
+function hero(mood="smile"){
+  const L="#4a2545";
+  const eye=x=>`<g transform="translate(${x} 158)"><ellipse rx="19" ry="25" fill="#fff"/><ellipse cy="2" rx="16" ry="22" fill="url(#iris)"/><ellipse cy="3" rx="7" ry="11" fill="#2b1650"/><circle cx="-6" cy="-9" r="7" fill="#fff"/><circle cx="6" cy="11" r="4" fill="#fff" opacity=".9"/><path d="M-22-12Q0-36 22-12" fill="none" stroke="${L}" stroke-width="7" stroke-linecap="round"/></g>`;
+  const shut=x=>`<path d="M${x-20} 164q20-28 40 0" fill="none" stroke="${L}" stroke-width="7" stroke-linecap="round"/>`;
+  const mouth={smile:`<path d="M137 197q13 12 26 0" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`,
+    happy:`<path d="M130 192h40q-2 27-20 27t-20-27z" fill="#b8324f" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M139 212q11-9 22 0-11 9-22 0z" fill="#ff8fa3"/>`,
+    sad:`<path d="M138 205q12-12 24 0" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`,
+    talk:`<ellipse cx="150" cy="202" rx="10" ry="12" fill="#b8324f" stroke="${L}" stroke-width="4"/>`}[mood];
+  const brow=mood==="sad"?`<path d="M93 124l28-10M207 124l-28-10"/>`:`<path d="M92 119q14-9 28-4M208 119q-14-9-28-4"/>`;
+  return`<svg viewBox="0 0 300 330" role="img" aria-label="音音"><defs>
+<linearGradient id="iris" x2="0" y2="1"><stop stop-color="#34207c"/><stop offset=".55" stop-color="#5b6df0"/><stop offset="1" stop-color="#8ff0ff"/></linearGradient>
+<linearGradient id="hair" x2="0" y2="1"><stop stop-color="#ff9cc4"/><stop offset="1" stop-color="#f0609c"/></linearGradient></defs>
+<g stroke="${L}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M62 105Q4 110 14 200q6 62-8 94 40-6 52-54 14 20 8 44 34-40 26-110zM238 105q58 5 48 95-6 62 8 94-40-6-52-54-14 20-8 44-34-40-26-110z" fill="url(#hair)"/>
+<path d="M58 150Q46 34 150 32t92 118q4 62-28 88H86q-32-26-28-88z" fill="#e85594"/>
+<path d="M134 222h32v34h-32z" fill="#ffd9c4"/>
+<path d="M72 330q0-66 58-78l20 20 20-20q58 12 58 78z" fill="#fff"/>
+<path d="M108 256l22-8 20 24 20-24 22 8 6 32-48 14-48-14z" fill="#3d5fc4"/><path d="M112 279l38 13 38-13" fill="none" stroke="#fff" stroke-width="3"/>
+<path d="M150 290l-30-13v30zM150 290l30-13v30z" fill="#ff4d6d"/><circle cx="150" cy="291" r="8" fill="#ff4d6d"/>
+<path d="M74 140q0 60 34 84 42 26 84 0 34-24 34-84-10-70-76-70t-76 70z" fill="#ffe3d1"/></g>
+<g fill="#ff9aa8" opacity=".65"><ellipse cx="96" cy="191" rx="14" ry="7"/><ellipse cx="204" cy="191" rx="14" ry="7"/></g>
+${mood==="happy"?shut(112)+shut(188):eye(112)+eye(188)}
+<g fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round">${brow}</g>${mouth}
+<path d="M62 158Q50 40 150 38t88 120q-10-18-16-44-8 16-10 24-16-20-20-48-8 26-22 40-2-18 0-36-22 34-50 44 4-14 4-26-18 30-46 46z" fill="url(#hair)" stroke="${L}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 74q54-34 116 0" fill="none" stroke="#ffd3e5" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+<path d="M146 40q2-26 24-28" fill="none" stroke="${L}" stroke-width="5" stroke-linecap="round"/>
+<path d="M54 142Q46 20 150 20t96 122" fill="none" stroke="${L}" stroke-width="15"/><path d="M54 142Q46 20 150 20t96 122" fill="none" stroke="#ffe14d" stroke-width="7"/>
+<g stroke="${L}" stroke-width="4"><rect x="36" y="128" width="30" height="54" rx="14" fill="#5cc8ff"/><rect x="234" y="128" width="30" height="54" rx="14" fill="#5cc8ff"/></g>
+${mood==="sad"?`<path d="M222 96q-14 20 0 24t0-24z" fill="#8fdcff" stroke="${L}" stroke-width="3"/>`:""}</svg>`;
+}
+function monster(hp){
+  const c=hp>0?"#6d4bb8":"#b9a5df";
+  return`<svg viewBox="0 0 160 150" role="img" aria-label="靜音獸"><g stroke="#2a1746" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M34 60 18 18l36 22M126 60l16-42-36 22" fill="#ffcf4d"/><path d="M16 96q0-62 64-62t64 62q2 46-18 46-10 0-14-10-8 12-18 12t-14-10q-8 10-18 10t-14-12q-6 10-14 10-20 0-18-46z" fill="${c}"/>${
+  hp>0?`<circle cx="56" cy="84" r="14" fill="#fff"/><circle cx="104" cy="84" r="14" fill="#fff"/><path d="M38 66l28 9M122 66l-28 9" fill="none"/><path d="M56 114h48M64 108v12M74 108v12M85 108v12M96 108v12" fill="none"/>`
+  :`<path d="M46 76l18 16M64 76 46 92M96 76l18 16M114 76 96 92M66 116q14-12 28 0" fill="none"/>`}</g>${hp>0?`<circle cx="59" cy="86" r="6" fill="#d92f74"/><circle cx="101" cy="86" r="6" fill="#d92f74"/>`:""}</svg>`;
+}
+const cutIn=t=>{const d=document.createElement("div");d.className="cut";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),1000)};
+
+/* ---------- home ---------- */
+function home(){
+  stopSound();releaseMic();me=null;
+  const ps=[...db.players].sort((a,b)=>total(b)-total(a)||starSum(b)-starSum(a)||a.last-b.last);
+  app.innerHTML=`<div class="hero-row"><div class="hero">${hero("happy")}</div><div class="center"><h1>音音的<br><b>發音大冒險</b></h1><span class="sub">打倒靜音獸，找回英文的聲音！</span></div></div>
+  ${storageOK?"":`<p class="warn">⚠️ 這個瀏覽器不讓遊戲存檔（可能是無痕模式），關掉後進度會消失。</p>`}
+  <section class="panel" id="ranking"><h2>🏆 勇者排行榜</h2>${ps.length?`<table><thead><tr><th class="center">名次</th><th>名字</th><th>總分</th><th>進度</th><th></th></tr></thead><tbody>${
+    ps.map((p,i)=>`<tr data-name="${esc(p.name)}"><td class="rank">${["🥇","🥈","🥉"][i]||i+1}</td><td class="name">${esc(p.name)}</td><td class="score">${total(p)}</td>
+    <td class="pg">過關 ${cleared(p)}/${STAGES.length}　<span class="stars">★${starSum(p)}</span><br><span class="muted">${p.session?`第 ${p.session.stage} 關玩到一半`:"上次 "+new Date(p.last).toLocaleDateString("zh-TW")}</span></td>
+    <td class="a"><div class="acts"><button class="small primary" data-a="go">▶ 繼續</button><button class="small" data-a="reset">↺ 重新開始</button><button class="small" data-a="del" aria-label="刪除 ${esc(p.name)}">🗑 刪除</button></div></td></tr>`).join("")}</tbody></table>`
+    :`<p class="center">還沒有勇者的紀錄，輸入名字成為第一位吧！</p>`}
+  <form class="new" id="new"><input id="name" maxlength="12" placeholder="輸入新勇者的名字" aria-label="新勇者的名字" autocomplete="off"><button class="gold">✨ 開始冒險</button></form></section>`;
+  $("#new").onsubmit=async e=>{
+    e.preventDefault();const n=$("#name").value.trim().normalize("NFC");
+    if(!n){$("#name").focus();return}
+    const old=db.players.find(p=>p.name===n);
+    if(old){if(await confirmBox(`「${n}」已經有紀錄了，要接著上次的進度玩嗎？`,"繼續玩"))resume(old);return}
+    const p=fresh(n);db.players.push(p);me=p;save();map();
+  };
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+    const p=db.players.find(x=>x.name===b.closest("tr").dataset.name),a=b.dataset.a;
+    if(a==="go")return resume(p);
+    if(a==="reset"&&await confirmBox(`「${p.name}」的分數和進度會全部歸零，確定要重新開始嗎？`,"重新開始")){db.players[db.players.indexOf(p)]=me=fresh(p.name);save();map()}
+    if(a==="del"&&await confirmBox(`確定要刪除「${p.name}」嗎？刪除後就找不回來了。`,"刪除")){db.players.splice(db.players.indexOf(p),1);save();home()}
+  });
+}
+function resume(p){me=p;save();p.session?question():map()}
+
+/* ---------- map ---------- */
+function map(){
+  stopSound();releaseMic();
+  const now=STAGES.findIndex((s,i)=>unlocked(i)&&!(me.done[s.id]?.stars>0));
+  app.innerHTML=`<div class="bar"><button class="small" id="home">🏠 排行榜</button><span class="chip name">${esc(me.name)}</span><span class="grow"></span><span class="chip">總分 <span class="score">${total(me)}</span></span><span class="chip stars">★ ${starSum(me)}/${STAGES.length*3}</span></div>
+  ${now<0?`<p class="tip center"><b>🎉 所有關卡都通過了！</b>試著每關都拿三顆星吧！</p>`:""}
+  ${WORLDS.map((w,wi)=>`<section class="panel world" style="border-left-color:${w.color}"><div><h2>${w.icon} ${w.name}</h2><span class="muted">${w.desc}</span></div><div class="stages">${
+    w.stages.map((s,si)=>{const i=wi*3+si,id=STAGES[i].id,d=me.done[id],on=unlocked(i);
+      return`<button class="stage ${i===now?"now":""}" data-i="${i}" ${on?"":"disabled"}>${on?"":"🔒 "}${id}<br><small>${s.t}</small><br><span class="stars">${me.session?.stage===id?"▶ 玩到一半":d?stars(d.stars):on?"☆☆☆":""}</span></button>`}).join("")}</div></section>`).join("")}`;
+  $("#home").onclick=home;
+  app.querySelectorAll(".stage").forEach(b=>b.onclick=async()=>{
+    const s=STAGES[b.dataset.i];
+    if(me.session?.stage===s.id)return question();
+    if(me.session&&!await confirmBox(`第 ${me.session.stage} 關還沒玩完，要放棄它，改玩第 ${s.id} 關嗎？`,"換關卡"))return;
+    me.session=null;save();lesson(s);
+  });
+  window.scrollTo(0,0);if(now>2)app.querySelector(".stage.now")?.scrollIntoView({block:"center"});
+}
+
+/* ---------- word splitting ---------- */
+const VOWEL=/^(aɪ|aʊ|ju|[æɛɪɑʌəɔʊiueo])$/;
+const splitBtn=(id="cutw",text="✂️ 切字教學")=>`<button id="${id}">${text}</button>`;
+function splitView(words,start=0){
+  if(recorder?.state==="recording")return;
+  const d=$("#split");let at=start;
+  const draw=()=>{
+    stopSound();
+    const w=words[at],{c,s}=SPLITS[w],flat=c.flat(),sounds=flat.filter(x=>x[1]!=="-");
+    const syl=c.map((g,gi)=>`<div class="syl">${g.map(([l,p])=>`<button class="tile ${p==="-"?"mute":VOWEL.test(p)?"v":"c"}" ${p==="-"?"disabled":`data-p="${p}"`}>${l}<span class="kk">${p==="-"?"不發音":`[${p}]`}</span></button>`).join("")}</div>`).join("");
+    d.innerHTML=`<div class="bar"><span class="chip">✂️ 切字教學</span><span class="grow"></span><span class="muted">${at+1} / ${words.length}</span><button class="small" id="sx" aria-label="關閉">✕</button></div>
+    <div><span class="blank">${WORDS[w][2]} ${w}</span><br>${kk(w)}　${zh(w)}</div>
+    <div class="syls ${s?"multi":""}">${syl}</div>
+    <div class="legend"><span><i style="background:#dff2ff"></i>子音</span><span><i style="background:#ffe0ec"></i>母音</span><span><i style="background:#eee"></i>不發音</span></div>
+    ${s?`<div class="row">${s.map((p,i)=>`<button class="small" data-s="${p}">🥁 ${c[i].map(x=>x[0]).join("")}</button>`).join("")}</div><p class="muted">這個字有 ${s.length} 個音節，拍 ${s.length} 下手，一下唸一個音節。</p>`:""}
+    <p id="stip" aria-live="polite" class="tip">點每一塊聽聽看，或按「一步一步教我」。</p>
+    <div class="row"><button class="primary" id="steps">▶ 一步一步教我</button><button id="whole" class="gold">🔊 整個字</button></div>
+    <div class="row"><button class="small" id="sp" ${at?"":"disabled"}>◀ 上一個</button><button class="small" id="sn" ${at<words.length-1?"":"disabled"}>下一個字 ▶</button></div>`;
+    const tiles=[...d.querySelectorAll("[data-p]")],syls=[...d.querySelectorAll("[data-s]")],boxes=[...d.querySelectorAll(".syl")];
+    const say=async(els,list,rate=1,gap=350)=>{
+      stopSound();d.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));
+      els.forEach(e=>e.classList.add("on"));
+      const ok=await play(list,rate,gap);
+      if(ok)els.forEach(e=>e.classList.remove("on"));
+      return ok;
+    };
+    const tip=t=>$("#stip").textContent=t;
+    tiles.forEach(b=>b.onclick=()=>say([b],"/"+b.dataset.p));
+    syls.forEach((b,i)=>b.onclick=()=>say([b,boxes[i]],"/"+b.dataset.s));
+    $("#whole").onclick=()=>say(tiles,w);
+    $("#steps").onclick=async()=>{
+      tip(`① 先分開唸，一共有 ${sounds.length} 塊聲音。`);
+      for(const b of tiles)if(!await say([b],"/"+b.dataset.p,1,450))return;
+      if(s){tip("② 把聲音合成音節，一邊唸一邊拍手。");for(let i=0;i<syls.length;i++)if(!await say([syls[i],boxes[i]],"/"+syls[i].dataset.s,1,300))return}
+      else{tip("② 唸快一點，讓聲音靠在一起。");for(const b of tiles)if(!await say([b],"/"+b.dataset.p,1.25,20))return}
+      tip("③ 慢慢連起來唸。");if(!await say(tiles,w,.65,500))return;
+      tip("④ 整個字唸出來！");if(!await say(tiles,w))return;
+      tip("換你了！自己從分開唸到連起來，試試看。");
+    };
+    $("#sx").onclick=()=>d.close();$("#sp").onclick=()=>{at--;draw()};$("#sn").onclick=()=>{at++;draw()};
+  };
+  draw();d.onclose=stopSound;if(!d.open)d.showModal();$("#steps").focus();
+}
+
+/* ---------- lesson ---------- */
+function lesson(s){
+  stopSound();releaseMic();
+  app.innerHTML=`<div class="bar"><button class="small" id="back">← 地圖</button><span class="chip">第 ${s.id} 關　${s.t}</span></div>
+  <section class="panel"><h2>${s.world.icon} 先聽聽看，再跟著唸</h2><div class="tip">💡 ${s.tip}</div>
+  <div class="cards">${s.words.map(w=>`<button class="card" data-w="${w}"><span class="e">${WORDS[w][2]||"🔊"}</span><span class="w">${w}</span><br>${kk(w)}<br><small>${zh(w)}</small></button>`).join("")}</div>
+  <div class="row">${splitBtn("cutw","✂️ 切字發音教學")}<button class="primary listen" id="start">⚔️ 開始挑戰</button></div></section>`;
+  $("#back").onclick=map;
+  app.querySelectorAll(".card").forEach(b=>b.onclick=()=>play(b.dataset.w));
+  $("#cutw").onclick=()=>splitView(s.words);$("#start").onclick=()=>begin(s);
+  window.scrollTo(0,0);
+}
+function begin(s){me.session={stage:s.id,qs:makeQuestions(s),i:0,score:0,combo:0,log:[],missed:[]};save();question()}
+const partner=(s,w)=>{const i=s.words.indexOf(w);return s.pairs?s.words[i^1]:null};
+function makeQuestions(s){
+  const bag=shuffle(s.words);let bi=0;const next=()=>bag[bi++%bag.length];
+  const firsts=shuffle(s.words.filter((_,i)=>i%2===0));let pi=0;
+  return PLAN.map(k=>{
+    if(k==="pair"&&s.pairs){
+      const a=firsts[pi++],two=shuffle([a,partner(s,a)]),same=Math.random()<.5;
+      return{k,w:two[0],play:same?[two[0],two[0]]:two,opts:["一樣","不一樣"],ans:same?0:1};
+    }
+    const w=next();
+    if(k==="speak")return{k,w};
+    if(k==="spell"){
+      const g=s.items.find(i=>i.word===w).g,clash=(a,b)=>a===b||SAME_SOUND.some(x=>x.includes(a)&&x.includes(b));
+      const picked=[g],pref=partner(s,w),pool=shuffle([...new Set([...s.items.map(i=>i.g),...s.near])]);
+      if(pref)pool.unshift(s.items.find(i=>i.word===pref).g);
+      for(const x of pool)if(picked.length<4&&!picked.some(y=>clash(x,y)))picked.push(x);
+      const opts=shuffle(picked);return{k,w,opts,ans:opts.indexOf(g)};
+    }
+    const p=partner(s,w),others=shuffle(s.words.filter(x=>x!==w&&x!==p));
+    const opts=shuffle([w,...(p?[p]:[]),...others].slice(0,4));
+    return{k:k==="pair"?"picture":k,w,opts,ans:opts.indexOf(w)};
+  });
+}
+
+/* ---------- battle ---------- */
+const ASK={listen:"聽一聽，是哪一個字？",picture:"聽一聽，是哪一張圖？",spell:"聽一聽，少了哪個聲音？",pair:"兩個聲音一樣嗎？",speak:"換你唸！錄下來跟示範比比看"};
+const pick=a=>a[Math.random()*a.length|0];
+function question(){
+  stopSound();
+  const ss=me.session,s=STAGES.find(x=>x.id===ss.stage);
+  if(ss.i>=ss.qs.length)return result();
+  const q=ss.qs[ss.i],hits=ss.log.filter(x=>x!=="x").length,hp=100-hits*10;
+  const item=s.items.find(i=>i.word===q.w);
+  app.innerHTML=`<div class="bar"><button class="small" id="back">⏸ 休息</button><button class="small" id="restart">↺ 重來</button><span class="chip">${s.id}</span><div class="prog" role="img" aria-label="第 ${ss.i+1} 題，共 ${ss.qs.length} 題">${ss.qs.map((_,i)=>`<i class="${ss.log[i]||(i===ss.i?"c":"")}"></i>`).join("")}</div><span class="chip">⭐ <span id="pts">${ss.score}</span></span></div>
+  <div class="battle"><div class="hero" id="hero">${hero(q.k==="speak"?"talk":"smile")}</div><div class="bubble" id="say" aria-live="polite">${ASK[q.k]}</div><div><div class="mon" id="mon">${monster(hp)}</div><div class="hp"><i id="hp" style="width:${hp}%"></i></div></div></div>
+  <section class="panel center" id="q" data-kind="${q.k}"></section>`;
+  $("#back").onclick=map;
+  $("#restart").onclick=async()=>{
+    stopSound();
+    if(await confirmBox(`第 ${s.id} 關要從第 1 題重新開始嗎？這次的得分會歸零，之前的最高分和星星會保留。`,"重新開始")){releaseMic();begin(s)}
+  };
+  if(q.k==="speak")return speak(q,s);
+  const label=(o,i)=>q.k==="picture"?`${WORDS[o][2]}<small>${zh(o)}</small>`:q.k==="spell"?o.replace("_","＿"):o;
+  const blank=()=>{const mg=item.g.includes("_"),[a,b]=item.show.split("\u0000");return`<div class="blank">${a}<u>?</u>${b}${mg||s.items.some(x=>x.g.includes("_"))?"<u>?</u>":""}</div><span class="muted">${zh(q.w)}</span>`};
+  $("#q").innerHTML=`<div class="row" style="margin-top:0"><button class="gold listen" id="listen">🔊 再聽一次</button><button id="slow">🐢 慢慢聽</button></div>${q.k==="spell"?blank():""}
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o,i)}</button>`).join("")}</div><div id="fb"></div>`;
+  const src=q.play||q.w;
+  $("#listen").onclick=()=>play(src);$("#slow").onclick=()=>play(src,.65);
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(q,+b.dataset.i));
+  play(src);
+}
+function answer(q,i){
+  const ss=me.session,ok=i===q.ans;
+  ss.log.push(ok?"o":"x");ss.i++;
+  if(ok){ss.combo++;ss.score+=10+Math.min(ss.combo-1,5)*2}
+  else{ss.combo=0;if(!ss.missed.includes(q.w))ss.missed.push(q.w)}
+  save();
+  app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  $("#pts").textContent=ss.score;$("#hero").innerHTML=hero(ok?"happy":"sad");
+  app.querySelectorAll(".prog i")[ss.i-1].className=ok?"o":"x";
+  if(ok){hit();$("#say").textContent=pick(["答對了！好厲害！","太棒了！耳朵好靈！","完全正確！","命中靜音獸！"]);if(ss.combo===3||ss.combo===5||ss.combo===8)cutIn(`${ss.combo} 連擊！`)}
+  else{sfx([300,220]);$("#say").textContent=pick(["差一點點！再聽一次看看。","沒關係，比較看看哪裡不同。"])}
+  const wrongWord=!ok&&(q.k==="listen"||q.k==="picture")?q.opts[i]:null;
+  const words=q.k==="pair"?[...new Set(q.play)]:[q.w];
+  $("#fb").innerHTML=`<div class="fb"><div class="grow">${words.map(w=>`<b class="w">${w}</b> ${kk(w)} ${WORDS[w][2]} ${zh(w)}`).join("<br>")}${wrongWord?`<br><span class="muted">你選的是 ${wrongWord} ${kk(wrongWord)} ${zh(wrongWord)}</span>`:""}</div>
+  ${wrongWord?`<button id="cmp">🔁 比較兩個字</button>`:""}${splitBtn()}<button class="primary" id="next">下一題 ▶</button></div>`;
+  if(wrongWord)$("#cmp").onclick=()=>play([wrongWord,q.w]);
+  $("#cutw").onclick=()=>splitView(wrongWord?[q.w,wrongWord]:words);
+  $("#next").onclick=question;$("#next").focus();
+  $("#fb").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function hit(){sfx([660,880,1175]);const n=me.session.log.filter(x=>x!=="x").length;$("#hp").style.width=100-n*10+"%";$("#mon").innerHTML=monster(100-n*10);$("#mon").classList.add("hit")}
+
+function speak(q){
+  const box=$("#q");let mine=null,timer;
+  const alive=()=>box.isConnected;
+  box.innerHTML=`<div class="blank" style="margin-top:0">${WORDS[q.w][2]} ${q.w}</div><p style="margin:4px 0 0">${kk(q.w)}　${zh(q.w)}</p>
+  <div class="row"><button class="gold" id="listen">🔊 聽示範</button><button id="slow">🐢 慢慢聽</button><button class="primary" id="rec">🎤 開始錄音</button></div>
+  <p class="muted" id="msg">按「開始錄音」後大聲唸，錄音不會存檔，也不會傳出去。</p>
+  <div class="row">${splitBtn()}<button id="cmp" disabled>🔁 示範和我的聲音</button></div>
+  <div id="rate"><button class="small" id="nomic">沒有麥克風？我已經大聲唸了 3 次</button></div>`;
+  $("#listen").onclick=()=>play(q.w);$("#slow").onclick=()=>play(q.w,.65);
+  $("#cutw").onclick=()=>splitView([q.w]);
+  const rate=()=>{
+    $("#rate").innerHTML=`<p class="ask" style="margin-top:18px">你覺得自己唸得像嗎？</p><div class="row" style="margin-top:0">${[["還要練習",1],["有點像",2],["超級像",3]].map(([t,n])=>`<button data-r="${n}"><span class="stars">${stars(n)}</span><br>${t}</button>`).join("")}</div>`;
+    app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+      const ss=me.session;ss.log.push("o");ss.i++;ss.score+=5;
+      if(b.dataset.r==="1"&&!ss.missed.includes(q.w))ss.missed.push(q.w);
+      save();stopSound();hit();$("#pts").textContent=ss.score;app.querySelectorAll(".prog i")[ss.i-1].className="o";
+      $("#hero").innerHTML=hero("happy");$("#say").textContent="勇敢開口就是最強的魔法！";
+      $("#rate").innerHTML=`<div class="row"><button class="primary listen" id="next">下一題 ▶</button></div>`;
+      $("#rec").disabled=true;$("#next").onclick=question;$("#next").focus();
+    });
+  };
+  $("#nomic").onclick=rate;
+  $("#cmp").onclick=()=>play([q.w,mine]);
+  $("#rec").onclick=async()=>{
+    const btn=$("#rec");
+    if(recorder?.state==="recording"){recorder.stop();return}
+    stopSound();btn.disabled=true;
+    try{
+      if(!mic?.active)mic=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!alive()){releaseMic();return}
+      const chunks=[],r=recorder=new MediaRecorder(mic);
+      r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      r.onstop=()=>{
+        clearTimeout(timer);if(!alive())return;
+        if(mine)URL.revokeObjectURL(mine);
+        mine=URL.createObjectURL(new Blob(chunks,{type:r.mimeType}));
+        btn.textContent="🎤 再錄一次";btn.classList.remove("rec");$("#cmp").disabled=false;
+        $("#msg").textContent="先聽示範，再聽你的聲音，哪裡不一樣呢？";
+        if(!$("#next")){rate();play([q.w,mine])}
+      };
+      r.start();timer=setTimeout(()=>r.state==="recording"&&r.stop(),3500);
+      btn.textContent="⏹ 唸完了";btn.classList.add("rec");$("#msg").textContent=`錄音中… 大聲唸 ${q.w}！`;
+    }catch(e){
+      if(!alive())return;
+      $("#msg").textContent="找不到麥克風，或是沒有允許使用。沒關係，聽示範大聲唸 3 次也可以！";
+    }
+    btn.disabled=false;
+  };
+  play(q.w);
+}
+
+/* ---------- result ---------- */
+function result(){
+  releaseMic();
+  const ss=me.session,s=STAGES.find(x=>x.id===ss.stage),si=STAGES.indexOf(s);
+  const tests=ss.qs.map((q,i)=>q.k==="speak"?null:ss.log[i]).filter(Boolean),right=tests.filter(x=>x==="o").length,acc=right/tests.length;
+  const st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0,old=me.done[s.id];
+  const record=ss.score>(old?.best||0);
+  me.done[s.id]={best:Math.max(ss.score,old?.best||0),stars:Math.max(st,old?.stars||0)};
+  me.session=null;save();
+  const nextS=STAGES[si+1],can=nextS&&unlocked(si+1);
+  sfx(st?[523,659,784,1047]:[330,294,262]);if(st)cutIn("勝利！");
+  app.innerHTML=`<section class="panel center" id="result"><div class="hero-row"><div class="hero">${hero(st?"happy":"sad")}</div><div><h2>第 ${s.id} 關 ${st?"過關！":"再挑戰一次！"}</h2><div class="stars big">${stars(st)}</div>
+  <p>答對 ${right}/${tests.length} 題<br>這次得分 <span class="score">${ss.score}</span>${record?" 🎊 新紀錄！":`<br><span class="muted">最高 ${me.done[s.id].best} 分</span>`}</p>${st?"":`<p class="muted">答對一半以上就能過關，加油！</p>`}</div></div>
+  ${ss.missed.length?`<h2>📖 再練習這些字</h2><div class="cards">${ss.missed.map(w=>`<button class="card" data-w="${w}"><span class="w">${w}</span><br>${kk(w)}<br><small>${zh(w)}</small></button>`).join("")}</div>${splitBtn()}`:`<p><b>全部答對，完美！</b></p>`}
+  <div class="row"><button id="map">🗺 地圖</button><button id="again">↺ 再玩一次</button>${can?`<button class="primary" id="nextStage">下一關 ▶</button>`:""}<button id="rank">🏆 排行榜</button></div></section>`;
+  app.querySelectorAll(".card").forEach(b=>b.onclick=()=>play(b.dataset.w));
+  if(ss.missed.length)$("#cutw").onclick=()=>splitView(ss.missed);
+  $("#map").onclick=map;$("#again").onclick=()=>lesson(s);$("#rank").onclick=home;if(can)$("#nextStage").onclick=()=>lesson(nextS);
+  window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||$("#dlg").open||$("#split").open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[1-4]$/.test(e.key))app.querySelectorAll(".opt:not(:disabled)")[e.key-1]?.click();
+});
+$("#petals").innerHTML=Array.from({length:16},()=>`<i class="petal" style="left:${Math.random()*125}%;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*19}s"></i>`).join("");
+home();
+</script>
+</body>
+</html>
