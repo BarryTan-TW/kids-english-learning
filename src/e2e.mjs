@@ -73,6 +73,19 @@ await page.waitForFunction(()=>document.querySelector("#stip").textContent.start
 await page.click("#sn");await page.waitForTimeout(700); // moving on stops the running lesson
 assert.match(await page.textContent("#stip"),/點每一塊/);assert.equal(await page.locator("#split .on").count(),0);
 await page.click("#sx");
+// pick any word of the stage directly; picking stops the running lesson
+await page.click("#cutw");
+const picks=page.locator("#split [data-at]"),shown=()=>page.evaluate(()=>[...document.querySelectorAll("#split .tile")].map(x=>x.firstChild.data).join(""));
+const names=await picks.allTextContents();
+assert.deepEqual(names,await page.evaluate(()=>STAGES[0].words));
+await page.click("#steps");await page.waitForSelector("#split .tile.on");
+await picks.last().click();await page.waitForTimeout(700);
+assert.equal(await shown(),names.at(-1));assert(await page.isDisabled("#sn"));
+assert.match(await page.textContent("#stip"),/點每一塊/);assert.equal(await page.locator("#split .on").count(),0);
+assert.deepEqual(await page.locator('#split [aria-pressed="true"]').allTextContents(),[names.at(-1)]);await shot("3c-pick");
+await page.click("#sp");assert.equal(await shown(),names.at(-2));
+assert.deepEqual(await page.locator('#split [aria-pressed="true"]').allTextContents(),[names.at(-2)]);
+await page.click("#sx");
 await page.click("#start");await shot("4-question");
 const kinds=new Set();
 for(let i=0;i<4;i++){kinds.add(await answer(i!==1));if(i===1){await shot("5-wrong");await page.click("#cutw");assert(await page.isVisible("#split"));await page.click("#sx")}await next()}
@@ -139,7 +152,9 @@ await page.setViewportSize({width:375,height:740});await shot("12-phone-home");
 await row("小美").locator('[data-a="go"]').click();await page.click('.stage[data-i="0"]');await page.click("#start");await shot("13-phone-question");
 assert(await page.evaluate(()=>document.querySelector("#app").scrollWidth<=innerWidth),"phone overflow");
 assert.deepEqual(await page.evaluate(()=>Object.keys(WORDS).filter(w=>{splitView([w]);const d=document.querySelector("#split");return d.scrollWidth>d.clientWidth})),[],"phone split overflow");
-await page.evaluate(()=>splitView(["umbrella"]));await shot("14-phone-split");
+assert.equal(await page.evaluate(()=>{splitView(["umbrella"]);return document.querySelectorAll("#split [data-at]").length}),0);await shot("14-phone-split");
+assert.deepEqual(await page.evaluate(()=>STAGES.filter(s=>{splitView(s.words);const d=document.querySelector("#split");return d.scrollWidth>d.clientWidth}).map(s=>s.id)),[],"phone picker overflow");
+await page.evaluate(()=>{document.querySelector("#split").close();splitView(STAGES[0].words)});assert.equal(await page.evaluate(()=>document.querySelector("#split").scrollTop),0);await shot("15-phone-pick");
 
 await ctx.close();
 assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);

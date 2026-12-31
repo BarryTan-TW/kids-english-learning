@@ -53,6 +53,7 @@
 
 在關卡學習頁、答題後的說明、跟讀題或結算頁，按 ✂️ 按鈕打開。
 
+- 上方會列出單字，點哪個就練哪個
 - 點每一塊，聽那個聲音。藍色是子音，粉紅色是母音，灰色不發音
 - 多音節的字會分成音節，可以邊唸邊拍手
 - 按「▶ 一步一步教我」，從分開唸到連成整個字
@@ -155,6 +156,7 @@ Each stage has 10 questions:
 
 Press a ✂️ button on the stage's study page, in the explanation after an answer, in a read-aloud question or on the results page.
 
+- The words are listed at the top; tap any one to practice it
 - Tap a tile to hear its sound. Blue is a consonant, pink is a vowel and gray is silent
 - Longer words are also split into syllables, so you can clap along
 - Press 「▶ 一步一步教我」 (Teach me step by step) to go from separate sounds to the whole word

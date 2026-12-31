@@ -93,6 +93,8 @@ dialog::backdrop{background:#3a2352aa}
 .warn{background:#ffe0e0;border:3px solid var(--bad);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
 .big{font-size:48px;letter-spacing:8px}
 #split{width:min(640px,94vw);max-width:none;text-align:center;padding:18px}
+.picks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.picks [aria-pressed=true]{background:linear-gradient(#ffe58a,var(--gold))}
 .syls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
 .syl{display:flex;gap:6px;padding:8px;border-radius:18px}
 .syls.multi .syl{background:#efe6ff;border:3px dashed #a88bdc}
@@ -330,6 +332,7 @@ function splitView(words,start=0){
     const w=words[at],{c,s}=SPLITS[w],flat=c.flat(),sounds=flat.filter(x=>x[1]!=="-");
     const syl=c.map((g,gi)=>`<div class="syl">${g.map(([l,p])=>`<button class="tile ${p==="-"?"mute":VOWEL.test(p)?"v":"c"}" ${p==="-"?"disabled":`data-p="${p}"`}>${l}<span class="kk">${p==="-"?"不發音":`[${p}]`}</span></button>`).join("")}</div>`).join("");
     d.innerHTML=`<div class="bar"><span class="chip">✂️ 切字教學</span><span class="grow"></span><span class="muted">${at+1} / ${words.length}</span><button class="small" id="sx" aria-label="關閉">✕</button></div>
+    ${words.length>1?`<div class="picks" role="group" aria-label="選要練習的單字">${words.map((x,i)=>`<button class="small" data-at="${i}" aria-pressed="${i===at}">${x}</button>`).join("")}</div>`:""}
     <div><span class="blank">${WORDS[w][2]} ${w}</span><br>${kk(w)}　${zh(w)}</div>
     <div class="syls ${s?"multi":""}">${syl}</div>
     <div class="legend"><span><i style="background:#dff2ff"></i>子音</span><span><i style="background:#ffe0ec"></i>母音</span><span><i style="background:#eee"></i>不發音</span></div>
@@ -358,9 +361,10 @@ function splitView(words,start=0){
       tip("④ 整個字唸出來！");if(!await say(tiles,w))return;
       tip("換你了！自己從分開唸到連起來，試試看。");
     };
+    d.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{at=+b.dataset.at;draw();d.querySelector(`[data-at="${at}"]`).focus()});
     $("#sx").onclick=()=>d.close();$("#sp").onclick=()=>{at--;draw()};$("#sn").onclick=()=>{at++;draw()};
   };
-  draw();d.onclose=stopSound;if(!d.open)d.showModal();$("#steps").focus();
+  draw();d.onclose=stopSound;if(!d.open)d.showModal();$("#steps").focus({preventScroll:true});d.scrollTop=0;
 }
 
 /* ---------- lesson ---------- */
